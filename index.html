@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Psixologik test</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+  }
+  body {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 1.2s ease;
+    background: radial-gradient(circle at 30% 20%, #2b1055, #0f0c29 60%, #000000 100%);
+  }
+  body.love-bg {
+    background: radial-gradient(circle at 30% 30%, #6b0f2b, #2b0714 60%, #100004 100%);
+  }
+  .stars {
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+      radial-gradient(2px 2px at 60px 120px, #fff, transparent),
+      radial-gradient(1px 1px at 90px 40px, #fff, transparent),
+      radial-gradient(1px 1px at 130px 80px, #fff, transparent),
+      radial-gradient(2px 2px at 160px 10px, #fff, transparent),
+      radial-gradient(1px 1px at 200px 150px, #fff, transparent);
+    background-repeat: repeat;
+    background-size: 220px 180px;
+    opacity: 0.45;
+    animation: twinkle 3s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  @keyframes twinkle { from { opacity: 0.2; } to { opacity: 0.55; } }
+
+  .love-float {
+    position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+  }
+  .love-float span {
+    position: absolute;
+    bottom: -40px;
+    font-size: 22px;
+    opacity: 0.7;
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.8; }
+    100% { transform: translateY(-110vh) translateX(20px) rotate(20deg); opacity: 0; }
+  }
+
+  .card {
+    position: relative; z-index: 3;
+    text-align: center;
+    padding: 30px 24px;
+    max-width: 92vw;
+    width: 480px;
+  }
+  .badge {
+    color: rgba(255,255,255,0.55);
+    font-size: 13px;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+  }
+  h1 {
+    color: #fff;
+    font-size: clamp(19px, 5.5vw, 26px);
+    line-height: 1.4;
+    margin: 0 0 36px;
+    text-shadow: 0 0 20px rgba(255,255,255,0.25);
+    white-space: pre-line;
+  }
+  .options {
+    position: relative;
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  .opt-btn {
+    font-size: 18px;
+    font-weight: 600;
+    padding: 16px 34px;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    color: white;
+    background: linear-gradient(135deg, #6366f1, #4338ca);
+    box-shadow: 0 6px 20px rgba(67,56,202,0.45);
+    min-width: 220px;
+    will-change: transform;
+    animation: bob 2.6s ease-in-out infinite;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  body.love-bg .opt-btn {
+    background: linear-gradient(135deg, #e11d48, #7f1d3f);
+    box-shadow: 0 6px 22px rgba(190,18,60,0.55);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .opt-btn:nth-child(2n) { animation-duration: 2.2s; animation-delay: 0.3s; }
+  .opt-btn:nth-child(3n) { animation-duration: 2.9s; animation-delay: 0.15s; }
+  .opt-btn:nth-child(4n) { animation-duration: 2.4s; animation-delay: 0.5s; }
+
+  @keyframes bob {
+    0%, 100% { transform: translate(0,0); }
+    25% { transform: translate(4px,-6px); }
+    50% { transform: translate(-3px,3px); }
+    75% { transform: translate(3px,5px); }
+  }
+
+  .opt-btn.flyaway {
+    animation: none !important;
+    transition: transform 0.65s cubic-bezier(.4,0,1,1), opacity 0.65s ease;
+    opacity: 0;
+  }
+
+  .hint {
+    position: absolute;
+    bottom: -34px;
+    left: 0; right: 0;
+    color: #fca5a5;
+    font-size: 14px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .hint.show { opacity: 1; }
+
+  .particle {
+    position: fixed;
+    font-size: 22px;
+    pointer-events: none;
+    z-index: 10;
+    transition: transform 0.9s cubic-bezier(.2,.6,.3,1), opacity 0.9s ease;
+    opacity: 1;
+  }
+
+  .fade-enter {
+    animation: fadeIn 0.6s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .final {
+    display: none;
+  }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="love-float" id="loveFloat" style="display:none;"></div>
+
+<div class="card" id="card"></div>
+
+<script>
+const questions = [
+  {
+    intro: true,
+    text: "Siz psixologik testda qatnashayotgan 22471-sonli ishtirokchisiz.\nDavom etish uchun tanlang:",
+    options: [
+      { text: "Erkak", correct: true },
+      { text: "Ayol", correct: true }
+    ]
+  },
+  {
+    text: "Hozir kayfiyatingiz qanday?",
+    options: [
+      { text: "A'lo darajada😁", correct: true },
+      { text: "Yaxshi👍", correct: false },
+      { text: "O'rtacha", correct: false },
+      { text: "Yomon", correct: false }
+    ]
+  },
+  {
+    text: "Demak kayfiyatingiz yaxshi bo'lsa, hatto sizga 1.5 litrlik kola bersam ham ichaverasizmi?😁",
+    options: [
+      { text: "Albatta😁", correct: true },
+      { text: "Yo'q ichmayman", correct: false },
+      { text: "O'ylab ko'rishim kerak", correct: false }
+    ]
+  },
+  {
+    love: true,
+    text: "Aynanib ketay o'zimni asalimdan😘\nBugun qorinchangiz nima tusayotir?",
+    options: [
+      { text: "Lavash", correct: false },
+      { text: "Shkalat", correct: false },
+      { text: "Muzqaymoq", correct: false },
+      { text: "Hammasini😁", correct: true }
+    ]
+  },
+  {
+    love: true,
+    message: true,
+    text: "Ponchigimdan o'zimni😁\nQani bir kulchi",
+    duration: 5000
+  },
+  {
+    love: true,
+    text: "Turmishga chiqishga rozimisan😁",
+    options: [
+      { text: "Jonim bilan😁", correct: true },
+      { text: "Yo'q tegmayman", correct: false },
+      { text: "O'ylab ko'rishim kerak", correct: false }
+    ]
+  }
+];
+
+let current = 0;
+const card = document.getElementById('card');
+const body = document.body;
+const loveFloat = document.getElementById('loveFloat');
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startLoveAtmosphere() {
+  body.classList.add('love-bg');
+  loveFloat.style.display = 'block';
+  loveFloat.innerHTML = '';
+  const symbols = ['💖','💕','❤️','💗','✨'];
+  for (let i = 0; i < 18; i++) {
+    const s = document.createElement('span');
+    s.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    s.style.left = Math.random() * 100 + '%';
+    s.style.animationDuration = (6 + Math.random() * 6) + 's';
+    s.style.animationDelay = (Math.random() * 6) + 's';
+    s.style.fontSize = (16 + Math.random() * 16) + 'px';
+    loveFloat.appendChild(s);
+  }
+}
+
+function stopLoveAtmosphere() {
+  body.classList.remove('love-bg');
+  loveFloat.style.display = 'none';
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  if (q.love) startLoveAtmosphere(); else stopLoveAtmosphere();
+
+  card.classList.remove('fade-enter');
+  void card.offsetWidth;
+  card.classList.add('fade-enter');
+
+  if (q.message) {
+    card.innerHTML = `<h1>${q.text}</h1>`;
+    setTimeout(() => {
+      current++;
+      if (current < questions.length) {
+        renderQuestion();
+      } else {
+        showFinal();
+      }
+    }, q.duration || 3000);
+    return;
+  }
+
+  const badge = q.intro ? '<div class="badge">PSIXOLOGIK TEST</div>' : '';
+  card.innerHTML = `
+    ${badge}
+    <h1>${q.text}</h1>
+    <div class="options" id="options">
+      <div class="hint" id="hint">Noto'g'ri! Qayta urinib ko'ring 😅</div>
+    </div>
+  `;
+  renderOptions();
+}
+
+function renderOptions() {
+  const optionsWrap = document.getElementById('options');
+  const q = questions[current];
+  const shuffled = shuffle(q.options);
+
+  // remove old buttons but keep hint element
+  optionsWrap.querySelectorAll('.opt-btn').forEach(b => b.remove());
+
+  shuffled.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = opt.text;
+    btn.addEventListener('click', (e) => handleClick(opt.correct, btn));
+    optionsWrap.insertBefore(btn, document.getElementById('hint'));
+  });
+}
+
+function shatterButton(btn) {
+  const rect = btn.getBoundingClientRect();
+  const style = getComputedStyle(btn);
+  const bgImage = style.backgroundImage;
+  const cols = 10, rows = 6; // 60 pieces
+  const pieceW = rect.width / cols;
+  const pieceH = rect.height / rows;
+
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const piece = document.createElement('div');
+      const startLeft = rect.left + col * pieceW;
+      const startTop = rect.top + row * pieceH;
+      piece.style.position = 'fixed';
+      piece.style.left = startLeft + 'px';
+      piece.style.top = startTop + 'px';
+      piece.style.width = pieceW + 'px';
+      piece.style.height = pieceH + 'px';
+      piece.style.backgroundImage = bgImage;
+      piece.style.backgroundSize = rect.width + 'px ' + rect.height + 'px';
+      piece.style.backgroundPosition = (-col * pieceW) + 'px ' + (-row * pieceH) + 'px';
+      piece.style.borderRadius = '2px';
+      piece.style.zIndex = '20';
+      piece.style.pointerEvents = 'none';
+      piece.style.transition = 'transform 5s cubic-bezier(.15,.7,.2,1), opacity 5s ease-in';
+      document.body.appendChild(piece);
+
+      const destX = Math.random() * window.innerWidth;
+      const destY = Math.random() * window.innerHeight;
+      const dx = destX - startLeft;
+      const dy = destY - startTop;
+      const rot = (Math.random() * 900 - 450);
+
+      requestAnimationFrame(() => {
+        piece.style.transform = `translate(${dx}px, ${dy}px) rotate(${rot}deg) scale(0.25)`;
+        piece.style.opacity = '0';
+      });
+      setTimeout(() => piece.remove(), 5100);
+    }
+  }
+  btn.style.opacity = '0';
+}
+
+function celebrationBurst(symbols) {
+  const count = 150;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    p.style.transition = 'none';
+
+    const startX = Math.random() * w;
+    const startY = h + 30;
+    p.style.left = startX + 'px';
+    p.style.top = startY + 'px';
+    const size = 16 + Math.random() * 22;
+    p.style.fontSize = size + 'px';
+    p.style.opacity = '1';
+    document.body.appendChild(p);
+
+    const peakX = startX + (Math.random() * 240 - 120);
+    const peakY = Math.random() * h * 0.75;
+    const finalX = peakX + (Math.random() * 160 - 80);
+    const finalY = peakY + (Math.random() * 120 - 20);
+    const rot = Math.random() * 480 - 240;
+    const duration = 1800 + Math.random() * 900;
+    const delay = Math.random() * 500;
+
+    const anim = p.animate([
+      { transform: 'translate(0px,0px) scale(0.4) rotate(0deg)', opacity: 1 },
+      { transform: `translate(${peakX - startX}px, ${-(h - peakY)}px) scale(1.15) rotate(${rot * 0.6}deg)`, opacity: 1, offset: 0.55 },
+      { transform: `translate(${finalX - startX}px, ${-(h - finalY)}px) scale(0.85) rotate(${rot}deg)`, opacity: 0 }
+    ], {
+      duration: duration,
+      delay: delay,
+      easing: 'cubic-bezier(.17,.85,.28,1.15)',
+      fill: 'forwards'
+    });
+
+    setTimeout(() => p.remove(), delay + duration + 100);
+  }
+}
+
+function handleClick(isCorrect, btn) {
+  const q = questions[current];
+  const optionsWrap = document.getElementById('options');
+  const allBtns = Array.from(optionsWrap.querySelectorAll('.opt-btn'));
+  allBtns.forEach(b => b.style.pointerEvents = 'none');
+
+  if (isCorrect) {
+    const symbols = q.love ? ['❤️','🖤','💙'] : ['⭐','✨','🌟','💫'];
+    allBtns.forEach(b => {
+      b.style.opacity = '0';
+      b.style.transform = 'scale(0.85)';
+    });
+    celebrationBurst(symbols);
+    setTimeout(() => {
+      current++;
+      if (current < questions.length) {
+        renderQuestion();
+      } else {
+        showFinal();
+      }
+    }, 2600);
+  } else {
+    const hint = document.getElementById('hint');
+    hint.classList.add('show');
+    allBtns.forEach(b => shatterButton(b));
+    setTimeout(() => {
+      hint.classList.remove('show');
+      renderOptions();
+      document.querySelectorAll('.opt-btn').forEach(b => b.style.pointerEvents = 'auto');
+    }, 5100);
+  }
+}
+
+function showFinal() {
+  startLoveAtmosphere();
+  card.classList.remove('fade-enter');
+  void card.offsetWidth;
+  card.classList.add('fade-enter');
+  card.innerHTML = `
+    <div class="badge">TEST YAKUNLANDI</div>
+    <h1>Kayfiyatingiz biroz bo'lsada ko'tarilgan bo'lsa, biz xursandmiz.
+    Ana endi "o'sha kichkkiiina" sovg'achani olishingiz mumkin😁</h1>
+  `;
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
