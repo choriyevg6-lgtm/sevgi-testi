@@ -61,6 +61,11 @@
     padding: 30px 24px;
     max-width: 92vw;
     width: 480px;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .card.card-hidden {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
   }
   .badge {
     color: rgba(255,255,255,0.55);
@@ -211,6 +216,13 @@ const questions = [
       { text: "Yo'q tegmayman", correct: false },
       { text: "O'ylab ko'rishim kerak", correct: false }
     ]
+  },
+  {
+    love: true,
+    text: "Unday bo'lsa podpiskani qabul qil😁",
+    options: [
+      { text: "Hop😁", correct: true }
+    ]
   }
 ];
 
@@ -251,34 +263,37 @@ function stopLoveAtmosphere() {
 
 function renderQuestion() {
   const q = questions[current];
-  if (q.love) startLoveAtmosphere(); else stopLoveAtmosphere();
 
-  card.classList.remove('fade-enter');
-  void card.offsetWidth;
-  card.classList.add('fade-enter');
+  card.classList.add('card-hidden');
 
-  if (q.message) {
-    card.innerHTML = `<h1>${q.text}</h1>`;
-    setTimeout(() => {
-      current++;
-      if (current < questions.length) {
-        renderQuestion();
-      } else {
-        showFinal();
-      }
-    }, q.duration || 3000);
-    return;
-  }
+  setTimeout(() => {
+    if (q.love) startLoveAtmosphere(); else stopLoveAtmosphere();
 
-  const badge = q.intro ? '<div class="badge">PSIXOLOGIK TEST</div>' : '';
-  card.innerHTML = `
-    ${badge}
-    <h1>${q.text}</h1>
-    <div class="options" id="options">
-      <div class="hint" id="hint">Noto'g'ri! Qayta urinib ko'ring 😅</div>
-    </div>
-  `;
-  renderOptions();
+    if (q.message) {
+      card.innerHTML = `<h1>${q.text}</h1>`;
+      card.classList.remove('card-hidden');
+      setTimeout(() => {
+        current++;
+        if (current < questions.length) {
+          renderQuestion();
+        } else {
+          showFinal();
+        }
+      }, q.duration || 3000);
+      return;
+    }
+
+    const badge = q.intro ? '<div class="badge">PSIXOLOGIK TEST</div>' : '';
+    card.innerHTML = `
+      ${badge}
+      <h1>${q.text}</h1>
+      <div class="options" id="options">
+        <div class="hint" id="hint">Noto'g'ri! Qayta urinib ko'ring 😅</div>
+      </div>
+    `;
+    card.classList.remove('card-hidden');
+    renderOptions();
+  }, 480);
 }
 
 function renderOptions() {
@@ -418,15 +433,17 @@ function handleClick(isCorrect, btn) {
 }
 
 function showFinal() {
-  startLoveAtmosphere();
-  card.classList.remove('fade-enter');
-  void card.offsetWidth;
-  card.classList.add('fade-enter');
-  card.innerHTML = `
-    <div class="badge">TEST YAKUNLANDI</div>
-    <h1>Kayfiyatingiz biroz bo'lsada ko'tarilgan bo'lsa, biz xursandmiz.
-    Ana endi "o'sha kichkkiiina" sovg'achani olishingiz mumkin😁</h1>
-  `;
+  card.classList.add('card-hidden');
+  setTimeout(() => {
+    startLoveAtmosphere();
+    card.innerHTML = `
+      <div class="badge">TEST YAKUNLANDI</div>
+      <h1>Bu testdan o'tganlar atigi 1 kishi holos, ya'ni o'zimni yagonam😘
+Kayfiyatni ko'tarib yur hopmi
+Endi o'sha kichkkiiina sovg'achani olishing mumkin😉</h1>
+    `;
+    card.classList.remove('card-hidden');
+  }, 480);
 }
 
 renderQuestion();
